@@ -80,13 +80,15 @@ class MainActivity : ComponentActivity() {
                         ) { Text("Запросить / проверить Root") }
 
                         ElevatedCard {
-                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Рекомендуемые приложения LSPosed", style = MaterialTheme.typography.titleMedium)
-                                Text("Системный лаунчер — com.miui.home", style = MaterialTheme.typography.bodyMedium)
-                                Text("Системный интерфейс — com.android.systemui", style = MaterialTheme.typography.bodyMedium)
-                                Text("Плагин системного интерфейса — miui.systemui.plugin", style = MaterialTheme.typography.bodyMedium)
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("Рекомендуемая область LSPosed", style = MaterialTheme.typography.titleMedium)
+                                Text("System UI", style = MaterialTheme.typography.titleSmall)
+                                Text("com.android.systemui", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("HyperOS Launcher", style = MaterialTheme.typography.titleSmall)
+                                Text("com.miui.home", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                HorizontalDivider()
                                 Text(
-                                    "Это рекомендуемая область действия для планируемых функций. В текущей сборке хуки полностью реализованы не для всех трёх пакетов.",
+                                    "Эти пакеты добавлены в xposed_scope — LSPosed должен показать их как рекомендуемую область модуля, по образцу HyperSpring. Плагин SystemUI отдельно не добавляется: его интерфейсные компоненты загружаются внутри процесса SystemUI.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
