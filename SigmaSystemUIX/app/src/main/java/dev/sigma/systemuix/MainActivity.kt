@@ -67,9 +67,13 @@ class MainActivity : ComponentActivity() {
                         Text(rootStatus, style = MaterialTheme.typography.bodyMedium)
                         Button(
                             onClick = {
-                                if (!operationRunning) runRootCommand("id") { result ->
-                                    rootStatus = result
-                                }.also { operationRunning = true }
+                                if (!operationRunning) {
+                                    operationRunning = true
+                                    runRootCommand("id") { result ->
+                                        rootStatus = result
+                                        operationRunning = false
+                                    }
+                                }
                             },
                             enabled = !operationRunning,
                             modifier = Modifier.fillMaxWidth()
@@ -125,26 +129,26 @@ class MainActivity : ComponentActivity() {
                 val process = ProcessBuilder("su", "-c", command)
                     .redirectErrorStream(true)
                     .start()
-                val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
                 val finished = process.waitFor(30, TimeUnit.SECONDS)
                 if (!finished) {
                     process.destroyForcibly()
                     "Ошибка: команда Root не завершилась за 30 секунд."
-                } else if (process.exitValue() == 0) {
+                } else {
+                    val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
+                    if (process.exitValue() == 0) {
                     if (command == "id") {
                         if (output.contains("uid=0")) "KernelSU Root предоставлен: $output"
                         else "Root не предоставлен: $output"
                     } else "Команда выполнена. $output"
                 } else {
-                    "Команда завершилась с кодом ${process.exitValue()}. $output"
+                        "Команда завершилась с кодом ${process.exitValue()}. $output"
+                    }
                 }
             } catch (error: Exception) {
                 "Не удалось выполнить su: ${error.message ?: error.javaClass.simpleName}"
             }
             runOnUiThread {
                 onResult(message)
-                // Buttons are re-enabled after every operation.
-                operationRunning = false
             }
         }.start()
     }
