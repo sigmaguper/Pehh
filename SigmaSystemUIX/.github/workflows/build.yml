@@ -5,6 +5,11 @@ on:
     branches: [ main ]
     paths:
       - 'SigmaSystemUIX/**'
+
+permissions:
+  contents: write
+  actions: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,6 +26,41 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          cp app/build/outputs/apk/debug/*.apk "release-assets/Sigma-SystemUI-X-build-${GITHUB_RUN_NUMBER}.apk"
+      - name: Download successful build 7
+        uses: actions/download-artifact@v4
+        with:
+          name: Sigma-SystemUI-X-debug
+          path: release-assets/previous-build-7
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 46853052222
+      - name: Download successful build 9
+        uses: actions/download-artifact@v4
+        with:
+          name: Sigma-SystemUI-X-debug
+          path: release-assets/previous-build-9
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 46854523517
+      - name: Add previous APKs to release
+        run: |
+          find release-assets/previous-build-7 -type f -name '*.apk' -exec cp {} release-assets/Sigma-SystemUI-X-build-7.apk \;
+          find release-assets/previous-build-9 -type f -name '*.apk' -exec cp {} release-assets/Sigma-SystemUI-X-build-9.apk \;
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Sigma SystemUI X — build ${{ github.run_number }}
+          body: |
+            Automated debug APK build of Sigma SystemUI X.
+
+            Includes the current APK and the earlier successful build snapshots 7 and 9.
+            This is an experimental development build. Validate compatibility and keep a way to disable the LSPosed module before enabling it.
+          files: release-assets/*.apk
+          make_latest: true
       - uses: actions/upload-artifact@v4
         with:
           name: Sigma-SystemUI-X-debug
