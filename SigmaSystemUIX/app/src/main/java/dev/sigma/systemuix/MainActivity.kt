@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
     private val prefs by lazy { getSharedPreferences("sigma_prefs", MODE_PRIVATE) }
@@ -25,6 +26,8 @@ class MainActivity : ComponentActivity() {
                 val stack = remember { mutableStateOf(prefs.getBoolean("stack", true)) }
                 val flip = remember { mutableStateOf(prefs.getBoolean("flip", false)) }
                 val blur = remember { mutableFloatStateOf(prefs.getFloat("blur", 0.72f)) }
+                var rootStatus by remember { mutableStateOf("Root-доступ ещё не проверен") }
+                var operationRunning by remember { mutableStateOf(false) }
 
                 Scaffold { insets ->
                     Column(
@@ -54,8 +57,59 @@ class MainActivity : ComponentActivity() {
                                 Text("${(blur.floatValue * 100).toInt()}%")
                             }
                         }
+                        HorizontalDivider()
+                        Text("KernelSU / Root", style = MaterialTheme.typography.titleLarge)
                         Text(
-                            "Development build: these controls currently save preferences in the companion app. SystemUI effects are not yet wired to these settings. HyperOS internal hooks need build-specific testing.",
+                            "Root нужен только для системных операций ниже. При первом запросе KernelSU покажет системное окно подтверждения.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(rootStatus, style = MaterialTheme.typography.bodyMedium)
+                        Button(
+                            onClick = {
+                                if (!operationRunning) runRootCommand("id") { result ->
+                                    rootStatus = result
+                                }.also { operationRunning = true }
+                            },
+                            enabled = !operationRunning,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Запросить / проверить Root") }
+
+                        Text("Перезапуск компонентов", style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            "Команды выполняются только после нажатия. SystemUI может кратковременно исчезнуть, а затем запуститься снова.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                if (!operationRunning) {
+                                    operationRunning = true
+                                    runRootCommand("pidof com.android.systemui >/dev/null && kill \$(pidof com.android.systemui)") { result ->
+                                        rootStatus = result
+                                        operationRunning = false
+                                    }
+                                }
+                            },
+                            enabled = !operationRunning,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Перезапустить SystemUI") }
+                        OutlinedButton(
+                            onClick = {
+                                if (!operationRunning) {
+                                    operationRunning = true
+                                    runRootCommand("am force-stop com.miui.home && am start -a android.intent.action.MAIN -c android.intent.category.HOME") { result ->
+                                        rootStatus = result
+                                        operationRunning = false
+                                    }
+                                }
+                            },
+                            enabled = !operationRunning,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Перезапустить системный лаунчер") }
+
+                        Text(
+                            "Development build: переключатели сохраняют настройки приложения, но системные Liquid Glass hooks ещё не реализованы. Перезапуск компонентов требует выданного KernelSU root-доступа.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -63,6 +117,36 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun runRootCommand(command: String, onResult: (String) -> Unit) {
+        Thread {
+            val message = try {
+                val process = ProcessBuilder("su", "-c", command)
+                    .redirectErrorStream(true)
+                    .start()
+                val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
+                val finished = process.waitFor(30, TimeUnit.SECONDS)
+                if (!finished) {
+                    process.destroyForcibly()
+                    "Ошибка: команда Root не завершилась за 30 секунд."
+                } else if (process.exitValue() == 0) {
+                    if (command == "id") {
+                        if (output.contains("uid=0")) "KernelSU Root предоставлен: $output"
+                        else "Root не предоставлен: $output"
+                    } else "Команда выполнена. $output"
+                } else {
+                    "Команда завершилась с кодом ${process.exitValue()}. $output"
+                }
+            } catch (error: Exception) {
+                "Не удалось выполнить su: ${error.message ?: error.javaClass.simpleName}"
+            }
+            runOnUiThread {
+                onResult(message)
+                // Buttons are re-enabled after every operation.
+                operationRunning = false
+            }
+        }.start()
     }
 }
 
