@@ -79,6 +79,19 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth()
                         ) { Text("Запросить / проверить Root") }
 
+                        ElevatedCard {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Рекомендуемые приложения LSPosed", style = MaterialTheme.typography.titleMedium)
+                                Text("Системный лаунчер — com.miui.home", style = MaterialTheme.typography.bodyMedium)
+                                Text("Системный интерфейс — com.android.systemui", style = MaterialTheme.typography.bodyMedium)
+                                Text("Плагин системного интерфейса — miui.systemui.plugin", style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    "Это рекомендуемая область действия для планируемых функций. В текущей сборке хуки полностью реализованы не для всех трёх пакетов.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         Text("Перезапуск компонентов", style = MaterialTheme.typography.titleLarge)
                         Text(
                             "Команды выполняются только после нажатия. SystemUI может кратковременно исчезнуть, а затем запуститься снова.",
