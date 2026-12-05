@@ -32,27 +32,22 @@ class MainActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text("Sigma Orientation Flip", style = MaterialTheme.typography.headlineMedium)
-                        Text("Анимация открытия альбомных приложений", style = MaterialTheme.typography.titleMedium)
+                        Text("Совместимый безопасный режим", style = MaterialTheme.typography.titleMedium)
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Рекомендуемое приложение LSPosed", style = MaterialTheme.typography.titleMedium)
+                                Text("Область LSPosed", style = MaterialTheme.typography.titleMedium)
                                 Text("HyperOS Launcher")
                                 Text("com.miui.home", color = MaterialTheme.colorScheme.primary)
                             }
                         }
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Как работает", style = MaterialTheme.typography.titleMedium)
-                                Text("При запуске из HyperOS Launcher приложения, объявившие альбомную ориентацию в AndroidManifest, получают анимацию поворота на 90° с плавным масштабированием. Для портретных приложений остаётся стандартная анимация HyperOS.")
+                                Text("Безопасный режим включён", style = MaterialTheme.typography.titleMedium)
+                                Text("Модуль не перехватывает запуск Activity и не меняет ActivityOptions. Штатные анимации HyperOS остаются под управлением лаунчера.")
                             }
                         }
                         Text(
-                            "В LSPosed включи модуль и отметь только com.miui.home. После изменения области действия перезапусти HyperOS Launcher.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            "Приложения, которые запрашивают альбомную ориентацию только после запуска и не объявляют её в манифесте, могут не определиться заранее.",
+                            "Эта сборка отключает экспериментальный хук, который нарушал переходы HyperOS. Анимация поворота на 90° временно не применяется: новый механизм нельзя считать готовым без проверки на устройстве.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
