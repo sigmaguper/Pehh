@@ -1,19 +1,38 @@
-# Sigma SystemUI X
+# Sigma Orientation Flip
 
-Experimental LSPosed module for Android 15 / HyperOS 2.
+LSPosed module for HyperOS Launcher. It adds a 90-degree rotation transition when the launcher opens an activity that explicitly declares a landscape orientation.
 
-## Design split
-- The companion settings app uses Material You / dynamic color.
-- System-facing effects use a Liquid Glass visual direction.
-- Planned features: glass notifications, lock-screen notification stack, glass Control Center, launcher Orientation Flip, and Motion Engine.
+## Scope
 
-## Current status
-This repository folder contains an initial Android project scaffold. The first prototype exposes Material You settings and an experimental notification tint hook. True background blur, notification stacking, Control Center replacement, and launcher rotation transitions are not implemented yet; they require HyperOS-build-specific hooks and testing.
+Enable only:
 
-## Safety
-SystemUI hooks can cause crashes on unsupported builds. Keep a recovery route available and disable the module from LSPosed if SystemUI becomes unstable.
+- `com.miui.home` — HyperOS Launcher
+
+The module does not hook SystemUI or the target app process.
+
+## Behaviour
+
+- Landscape activities declared as `landscape`, `sensorLandscape`, or `userLandscape` receive a clockwise 90° opening animation.
+- Activities declared as `reverseLandscape` receive the opposite rotation.
+- Portrait and unspecified-orientation activities keep the stock HyperOS animation.
+- The transition combines rotation, scale and fade over a short easing curve.
+
+## Important limitation
+
+Some apps request landscape orientation only after their activity starts and declare `unspecified` in the manifest. Those launches cannot be reliably classified before launch from the launcher process alone, so they retain the stock animation.
+
+The animation uses Android custom activity transition options. HyperOS vendor launch transitions may override these on some builds. A successful APK build does not prove device-level animation compatibility; validate on the target HyperOS build before treating it as stable.
 
 ## Build
-Android Studio, JDK 17, Android SDK 35. Run `gradle :app:assembleDebug`.
+
+- Android Studio / Gradle
+- JDK 17
+- Android SDK 35
+
+Run:
+
+```bash
+gradle --no-daemon :app:assembleDebug
+```
 
 Application ID: `dev.sigma.systemuix`
