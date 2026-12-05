@@ -77,20 +77,9 @@ final class OrientationFlip {
         ActivityOptions custom = ActivityOptions.makeCustomAnimation(
                 resources, enterAnimation, dev.sigma.systemuix.R.anim.landscape_exit);
 
-        Bundle existingBundle = (Bundle) param.args[optionsIndex];
-        ActivityOptions merged = custom;
-        if (existingBundle != null) {
-            try {
-                ActivityOptions existing = ActivityOptions.fromBundle(new Bundle(existingBundle));
-                if (existing != null) {
-                    existing.update(custom);
-                    merged = existing;
-                }
-            } catch (Throwable ignored) {
-                // Preserve app launch even if the vendor bundle cannot be decoded.
-            }
-        }
-        param.args[optionsIndex] = merged.toBundle();
+        // Use the custom transition bundle directly. ActivityOptions.fromBundle is hidden
+        // from the public SDK stubs and cannot be called from a normally compiled module.
+        param.args[optionsIndex] = custom.toBundle();
 
         String key = info.packageName + "/" + info.name;
         if (LOGGED.add(key)) XposedBridge.log(TAG + ": animation enabled for " + key);
