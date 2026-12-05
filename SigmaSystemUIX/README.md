@@ -1,40 +1,33 @@
-# Sigma Orientation Flip — Safe Build
+# Sigma Orientation Flip
 
-This build is a compatibility rollback for HyperOS Launcher.
+LSPosed module for a 90-degree launch animation when HyperOS Launcher opens an explicitly landscape activity.
 
-## LSPosed scope
+## Implementation
 
-Enable only:
+The module runs only in `com.miui.home`. It targets Xiaomi's launcher-native method:
 
-- `com.miui.home` — HyperOS Launcher
+`com.miui.home.recents.anim.FastLaunchWindowElement.getActivityOptions(View, FastLaunchData)`
 
-## Safety behaviour
+This is deliberately narrower than intercepting `Instrumentation.execStartActivity` globally. The hook inspects the launch data, resolves the target activity orientation, and replaces the launch options only for explicit landscape orientations. Portrait and unresolved targets keep Xiaomi's original `ActivityOptions`.
 
-The previous implementation replaced the `ActivityOptions` bundle in
-`Instrumentation.execStartActivity`. On the tested HyperOS device this interfered
-with the launcher's stock landscape transitions. This build removes that hook entirely.
-It does not replace activity options, start activities, or modify SystemUI.
+The animation resources are packaged in this module and loaded through the module package context. Reverse-landscape activities use the opposite rotation direction.
 
-**The 90-degree transition is intentionally disabled in this safe build.**
-A launcher-native implementation must be identified and validated before the feature
-can be re-enabled. Successful compilation alone is not device validation.
+## Fail-safe behaviour
 
-## Installation
+- If the Xiaomi class or compatible method is absent, no hook is installed.
+- If target resolution fails, the original Xiaomi animation is retained.
+- If any callback operation fails, the original result is retained.
+- The module scope is restricted to `com.miui.home`.
+- This does not claim to be a complete bootloop protector. Disable the module in LSPosed if the launcher becomes unstable.
 
-This is an update of the same Android application ID, but Android may reject an
-in-place update if the signing certificate differs from the installed APK. If that
-happens, uninstall the old Sigma app, then install this APK. Disabling the LSPosed
-module and rebooting remains sufficient to restore the stock animation behaviour.
+## Compatibility and validation
+
+The method signature is documented in community reverse-engineering notes for Xiaomi Launcher 4.50.0.1204. HyperOS builds can change implementation details. The APK build succeeding does not prove that the hook matches every Launcher build or that the visual result is correct on-device. Check LSPosed logs for `native launcher hook active` and the per-app `applied 90-degree launch animation` message.
+
+## Updating
+
+The GitHub Actions workflow caches a stable debug signing key. The first update from an APK signed by an earlier ephemeral CI key may still require uninstalling that older Sigma APK once. Subsequent builds should be installable over the previous build while the signing-key cache remains available.
 
 ## Build
 
-- JDK 17
-- Android SDK 35
-- Gradle 8.9
-
-```bash
-gradle --no-daemon :app:assembleDebug
-```
-
-Application ID: `dev.sigma.systemuix`
-Version: `0.3.0-safe`
+GitHub Actions builds `Sigma-Orientation-Flip.apk` on pushes affecting `SigmaSystemUIX/`.
