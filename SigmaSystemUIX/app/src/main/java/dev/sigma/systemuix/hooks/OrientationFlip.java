@@ -177,7 +177,7 @@ final class OrientationFlip {
         }
         if (value instanceof String) {
             String text = (String) value;
-            if (text.matches("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*){1,}")) {
+            if (!"com.miui.home".equals(text) && text.matches("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*){1,}")) {
                 return new LaunchTarget(null, null, null, text);
             }
             return null;
