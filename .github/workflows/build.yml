@@ -31,6 +31,7 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       # Keep the debug certificate stable so later APK releases can update in place.
+      # The cache is initialized; later runs restore the same signing certificate.
       - name: Restore stable debug signing key
         uses: actions/cache@v4
         with:
