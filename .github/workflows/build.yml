@@ -30,6 +30,24 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      # Keep the debug certificate stable so later APK releases can update in place.
+      - name: Restore stable debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: sigma-orientation-flip-debug-keystore-v1
+      - name: Ensure stable debug signing key
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
       - name: Build APK
         run: gradle --no-daemon --stacktrace :app:assembleDebug
       - name: Prepare release APK
@@ -44,7 +62,7 @@ jobs:
             Automated debug APK build.
 
             LSPosed scope: com.miui.home only.
-            Device-level validation is still required on the target HyperOS build.
+            The build must still be validated on the target HyperOS device.
           files: SigmaSystemUIX/release-assets/Sigma-Orientation-Flip.apk
           make_latest: true
       - uses: actions/upload-artifact@v4
