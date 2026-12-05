@@ -13,5 +13,6 @@
         <meta-data android:name="xposedmodule" android:value="true"/>
         <meta-data android:name="xposeddescription" android:value="90-degree launch transition for landscape apps from HyperOS Launcher."/>
         <meta-data android:name="xposedminversion" android:value="82"/>
+        <meta-data android:name="xposedscope" android:value="com.miui.home"/>
     </application>
 </manifest>
