@@ -1,38 +1,40 @@
-# Sigma Orientation Flip
+# Sigma Orientation Flip — Safe Build
 
-LSPosed module for HyperOS Launcher. It adds a 90-degree rotation transition when the launcher opens an activity that explicitly declares a landscape orientation.
+This build is a compatibility rollback for HyperOS Launcher.
 
-## Scope
+## LSPosed scope
 
 Enable only:
 
 - `com.miui.home` — HyperOS Launcher
 
-The module does not hook SystemUI or the target app process.
+## Safety behaviour
 
-## Behaviour
+The previous implementation replaced the `ActivityOptions` bundle in
+`Instrumentation.execStartActivity`. On the tested HyperOS device this interfered
+with the launcher's stock landscape transitions. This build removes that hook entirely.
+It does not replace activity options, start activities, or modify SystemUI.
 
-- Landscape activities declared as `landscape`, `sensorLandscape`, or `userLandscape` receive a clockwise 90° opening animation.
-- Activities declared as `reverseLandscape` receive the opposite rotation.
-- Portrait and unspecified-orientation activities keep the stock HyperOS animation.
-- The transition combines rotation, scale and fade over a short easing curve.
+**The 90-degree transition is intentionally disabled in this safe build.**
+A launcher-native implementation must be identified and validated before the feature
+can be re-enabled. Successful compilation alone is not device validation.
 
-## Important limitation
+## Installation
 
-Some apps request landscape orientation only after their activity starts and declare `unspecified` in the manifest. Those launches cannot be reliably classified before launch from the launcher process alone, so they retain the stock animation.
-
-The animation uses Android custom activity transition options. HyperOS vendor launch transitions may override these on some builds. A successful APK build does not prove device-level animation compatibility; validate on the target HyperOS build before treating it as stable.
+This is an update of the same Android application ID, but Android may reject an
+in-place update if the signing certificate differs from the installed APK. If that
+happens, uninstall the old Sigma app, then install this APK. Disabling the LSPosed
+module and rebooting remains sufficient to restore the stock animation behaviour.
 
 ## Build
 
-- Android Studio / Gradle
 - JDK 17
 - Android SDK 35
-
-Run:
+- Gradle 8.9
 
 ```bash
 gradle --no-daemon :app:assembleDebug
 ```
 
 Application ID: `dev.sigma.systemuix`
+Version: `0.3.0-safe`
