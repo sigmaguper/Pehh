@@ -7,8 +7,12 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public final class SigmaEntry implements IXposedHookLoadPackage {
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {
-        if ("com.android.systemui".equals(lpparam.packageName)) {
-            XposedBridge.log("Sigma SystemUI X: SystemUI process detected. Hooks are intentionally disabled in this scaffold until the exact HyperOS build is validated.");
+        if (!"com.miui.home".equals(lpparam.packageName)) return;
+        XposedBridge.log("Sigma Orientation Flip: HyperOS Launcher process detected.");
+        try {
+            OrientationFlip.install(lpparam.classLoader);
+        } catch (Throwable error) {
+            XposedBridge.log("Sigma Orientation Flip: installation failed: " + error);
         }
     }
 }
