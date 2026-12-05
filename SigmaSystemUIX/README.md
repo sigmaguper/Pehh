@@ -26,7 +26,7 @@ The method signature is documented in community reverse-engineering notes for Xi
 
 ## Updating
 
-The GitHub Actions workflow caches a stable debug signing key. The first update from an APK signed by an earlier ephemeral CI key may still require uninstalling that older Sigma APK once. Subsequent builds should be installable over the previous build while the signing-key cache remains available.
+The GitHub Actions workflow caches a stable debug signing key. The first update from an APK signed by an earlier ephemeral CI key may still require uninstalling that older Sigma APK once. Subsequent builds should be installable over the previous build while the signing-key cache remains available. The cache key has now been initialized by CI; the next release build will reuse it.
 
 ## Build
 
