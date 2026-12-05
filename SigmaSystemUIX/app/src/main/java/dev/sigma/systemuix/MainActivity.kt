@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text("Sigma Orientation Flip", style = MaterialTheme.typography.headlineMedium)
-                        Text("Совместимый безопасный режим", style = MaterialTheme.typography.titleMedium)
+                        Text("Нативная анимация запуска HyperOS", style = MaterialTheme.typography.titleMedium)
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("Область LSPosed", style = MaterialTheme.typography.titleMedium)
@@ -42,12 +42,13 @@ class MainActivity : ComponentActivity() {
                         }
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Безопасный режим включён", style = MaterialTheme.typography.titleMedium)
-                                Text("Модуль не перехватывает запуск Activity и не меняет ActivityOptions. Штатные анимации HyperOS остаются под управлением лаунчера.")
+                                Text("Метод анимации", style = MaterialTheme.typography.titleMedium)
+                                Text("Перехват FastLaunchWindowElement.getActivityOptions(View, FastLaunchData).")
+                                Text("Только явно альбомные Activity получают поворот 90°. Для остальных сохраняется исходная анимация Xiaomi.")
                             }
                         }
                         Text(
-                            "Эта сборка отключает экспериментальный хук, который нарушал переходы HyperOS. Анимация поворота на 90° временно не применяется: новый механизм нельзя считать готовым без проверки на устройстве.",
+                            "Хук ограничен процессом com.miui.home. При отсутствии нужного метода или ошибке исходные параметры анимации остаются без изменений. Проверка на реальном устройстве всё ещё необходима.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
