@@ -56,6 +56,7 @@ final class OrientationFlip {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
                         try {
+                            if (param.hasThrowable() || param.getResult() == null) return;
                             if (!(param.args[0] instanceof View)) return;
                             View sourceView = (View) param.args[0];
                             LaunchTarget target = findTarget(param.args[1], sourceView);
